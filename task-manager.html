@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>5 Con Gà - Task Manager</title>
+<link rel="stylesheet" href="task-style.css"> 
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+    /* 1. Hiệu ứng trượt cuộn trang */
+    html { scroll-behavior: smooth; }
+
+    /* 2. Hiệu ứng chuyển trang mượt (Fade In/Out) */
+    body { animation: transitionIn 0.8s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
+    @keyframes transitionIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    body.is-leaving { animation: transitionOut 0.5s cubic-bezier(0.25, 1, 0.5, 1) forwards; pointer-events: none; }
+    @keyframes transitionOut { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-20px); } }
+</style>
+</head>
+
+<body>
+    <div id="toast-box"></div>
+
+    <header>
+        <div class="logo">
+            <img src="Image/Logo.png" alt="Logo">
+            <span>5 Con Gà<br><small>Task Manager</small></span>
+        </div>
+
+        <nav>
+            <a href="index.html">Trang chủ</a>
+            <a href="task-manager.html" class="active">Quản lý tác vụ</a>
+            <a href="team.html">Đội ngũ</a>
+            <a href="#" onclick="logout()" style="color: #d2202c; font-weight: 600;">
+                <i class="fa-solid fa-right-from-bracket"></i> Đăng xuất
+            </a>
+        </nav>
+    </header>
+
+    <div class="container">
+        
+        <div class="page-header">
+            <h1 id="welcomeMsg">Quản lý Tác vụ</h1>
+            <p>Tổ chức và theo dõi công việc của bạn một cách hiệu quả</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-number stat-total" id="countTotal">0</span>
+                <span class="stat-label">Tổng tác vụ</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number stat-done" id="countDone">0</span>
+                <span class="stat-label">Hoàn thành</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number stat-doing" id="countDoing">0</span>
+                <span class="stat-label">Đang làm</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number stat-todo" id="countTodo">0</span>
+                <span class="stat-label">Chưa làm</span>
+            </div>
+        </div>
+
+        <div class="progress-section" style="background: var(--bg-card); padding: 25px; border-radius: 16px; box-shadow: var(--shadow); margin-bottom: 30px; border: 1px solid var(--border-color);">
+    
+            <div style="display: flex; justify-content: space-between; margin-bottom: 10px; font-weight: 600;">
+                <span style="color: var(--text-main);">Tiến độ hoàn thành</span>
+                <span id="progressPercent" style="color: var(--primary-color);">0%</span>
+            </div>
+        
+            <div style="width: 100%; height: 12px; background: var(--border-color); border-radius: 10px; overflow: hidden;">
+                <div id="progressBar" style="width: 0%; height: 100%; background: linear-gradient(90deg, #ff6b6b, #d2202c); border-radius: 10px; transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);"></div>
+            </div>
+        
+            <p id="motivationMsg" style="margin-top: 15px; color: var(--text-sub); font-size: 14px; font-style: italic;">
+                <i class="fa-solid fa-fire" style="color: orange;"></i> Chưa có công việc nào, hãy thêm mới nhé!
+            </p>
+        </div>
+
+        <div class="toolbar">
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="searchInput" placeholder="Tìm kiếm tác vụ..." onkeyup="handleSearch()">
+            </div>
+
+            <div class="filter-wrapper">
+                <select class="filter-dropdown" onchange="filterData(this.value)">
+                    <option value="all">Tất cả</option>
+                    <option value="todo">Chưa làm</option>
+                    <option value="doing">Đang làm</option>
+                    <option value="done">Hoàn thành</option>
+                </select>
+            </div>
+
+            <button class="btn-add" onclick="openModal()">
+                <i class="fa-solid fa-plus"></i> Thêm tác vụ
+            </button>
+        </div>
+
+        <div class="task-grid" id="taskGrid"></div>
+
+    </div>
+
+    <div class="modal-overlay" id="taskModal">
+        <div class="modal-box">
+            <h3 id="modalTitle" style="margin-bottom:20px; color:#333;">Thêm công việc</h3>
+            <input type="hidden" id="taskId">
+            
+            <div class="form-group">
+                <label>Tên công việc</label>
+                <input type="text" id="taskName" class="form-control" placeholder="VD: Thiết kế giao diện...">
+            </div>
+
+            <div class="form-group">
+                <label>Mô tả ngắn</label>
+                <input type="text" id="taskDesc" class="form-control" placeholder="Mô tả chi tiết công việc...">
+            </div>
+
+            <div class="form-group" style="display:flex; gap:15px;">
+                <div style="flex:1">
+                    <label>Người thực hiện</label>
+                    <input type="text" id="taskAssignee" class="form-control" placeholder="VD: Admin">
+                </div>
+                <div style="flex:1">
+                    <label>Tag (Nhóm)</label>
+                    <input type="text" id="taskTag" class="form-control" placeholder="VD: Design">
+                </div>
+            </div>
+
+            <div class="form-group" style="display:flex; gap:15px;">
+                <div style="flex:1">
+                    <label>Mức độ</label>
+                    <select id="taskPriority" class="form-control">
+                        <option value="High">Cao</option>
+                        <option value="Medium">Trung bình</option>
+                        <option value="Low">Thấp</option>
+                    </select>
+                </div>
+                <div style="flex:1">
+                    <label>Hạn chót</label>
+                    <input type="date" id="taskDate" class="form-control">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Trạng thái</label>
+                <select id="taskStatus" class="form-control">
+                    <option value="todo">Chưa làm</option>
+                    <option value="doing">Đang làm</option>
+                    <option value="done">Hoàn thành</option>
+                </select>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="closeModal()">Hủy</button>
+                <button class="btn-save" onclick="saveTask()">Lưu công việc</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. KHỞI TẠO USER & DATA KEY ---
+        // Lấy thông tin user đang đăng nhập (đã lưu ở Login page)
+        const userObj = JSON.parse(localStorage.getItem('currentUser'));
+        
+        // TẠO KHÓA DỮ LIỆU RIÊNG BIỆT DỰA TRÊN EMAIL
+        // (Đây là chìa khóa để mỗi user thấy dữ liệu khác nhau)
+        const DATA_KEY = 'tasks_' + (userObj ? userObj.email : 'default');
+
+        // Hiển thị lời chào
+        if (userObj) {
+            document.getElementById('welcomeMsg').innerHTML = `Xin chào, <span style="color:#d2202c">${userObj.name}</span>!`;
+        }
+
+        // --- 2. LOAD DỮ LIỆU TỪ KHO RIÊNG ---
+        let tasks = JSON.parse(localStorage.getItem(DATA_KEY)) || [];
+
+        // Nếu là tài khoản mới chưa có dữ liệu -> Tạo mẫu 1 cái
+        if (tasks.length === 0) {
+            tasks = [
+                { 
+                    id: Date.now(), 
+                    name: "Chào mừng bạn mới!", 
+                    desc: "Đây là dữ liệu riêng của bạn. Thử thêm việc mới xem!", 
+                    priority: "Medium", 
+                    tag: "System", 
+                    assignee: userObj ? userObj.name : "System", 
+                    date: new Date().toISOString().split('T')[0], 
+                    status: "todo" 
+                }
+            ];
+            // Lưu ngay
+            localStorage.setItem(DATA_KEY, JSON.stringify(tasks));
+        }
+
+        let currentFilter = 'all';
+        let searchTerm = '';
+
+        // --- 3. RENDER ---
+        function renderTasks() {
+            const grid = document.getElementById('taskGrid');
+            grid.innerHTML = '';
+
+            const filtered = tasks.filter(t => {
+                const matchStatus = currentFilter === 'all' || t.status === currentFilter;
+                const matchSearch = t.name.toLowerCase().includes(searchTerm.toLowerCase());
+                return matchStatus && matchSearch;
+            });
+
+            if(filtered.length === 0) {
+                grid.innerHTML = `<p style="text-align:center; width:100%; grid-column: 1/-1; color:#888; margin-top:20px;">Không tìm thấy công việc nào.</p>`;
+            }
+
+            filtered.forEach(task => {
+                let pClass = task.priority.toLowerCase();
+                let icon = task.status === 'done' ? 'fa-circle-check' : (task.status === 'doing' ? 'fa-spinner' : 'fa-circle');
+                let dateShow = task.date ? task.date.split('-').reverse().join('/') : '---';
+                let opacityStyle = task.status === 'done' ? 'opacity: 0.7;' : '';
+
+                grid.innerHTML += `
+                    <div class="task-card" style="${opacityStyle}" id="card-${task.id}">
+                        <div class="card-header">
+                            <i class="fa-solid ${icon} task-status-icon ${task.status}"></i>
+                            <span class="priority-badge ${pClass}">${task.priority}</span>
+                        </div>
+                        <h3 class="task-title" style="${task.status === 'done' ? 'text-decoration: line-through; color:#aaa' : ''}">${task.name}</h3>
+                        <p class="task-desc">${task.desc || 'Không có mô tả'}</p>
+                        <div class="card-meta">
+                            <span class="meta-tag">${task.tag || 'Chung'}</span>
+                            <span class="meta-assignee"><i class="fa-solid fa-user"></i> ${task.assignee || 'Me'}</span>
+                        </div>
+                        <div class="card-footer">
+                            <span><i class="fa-regular fa-calendar"></i> ${dateShow}</span>
+                            <div class="card-actions">
+                                ${task.status !== 'done' ? 
+                                `<button title="Hoàn thành" onclick="quickComplete(${task.id})" style="color:#27ae60"><i class="fa-solid fa-check"></i></button>` 
+                                : ''}
+                                <button title="Sửa" onclick="editTask(${task.id})" class="btn-edit"><i class="fa-solid fa-pen"></i></button>
+                                <button title="Xóa" onclick="deleteTask(${task.id})" class="btn-delete"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            updateStats();
+        }
+
+        function updateStats() {
+    // 1. Cập nhật số liệu như cũ
+    const total = tasks.length;
+    const done = tasks.filter(t => t.status === 'done').length;
+    
+    document.getElementById('countTotal').innerText = total;
+    document.getElementById('countDone').innerText = done;
+    document.getElementById('countDoing').innerText = tasks.filter(t => t.status === 'doing').length;
+    document.getElementById('countTodo').innerText = tasks.filter(t => t.status === 'todo').length;
+
+    // 2. --- CODE MỚI: XỬ LÝ THANH TIẾN ĐỘ ---
+    let percent = 0;
+    if (total > 0) {
+        percent = Math.round((done / total) * 100);
+    }
+
+    // Chạy thanh màu (CSS transition sẽ tự làm nó mượt)
+    document.getElementById('progressBar').style.width = `${percent}%`;
+    document.getElementById('progressPercent').innerText = `${percent}%`;
+
+    // Thay đổi lời nhắn theo %
+    const msgEl = document.getElementById('motivationMsg');
+    if (total === 0) {
+        msgEl.innerHTML = '<i class="fa-solid fa-plus"></i> Hãy thêm công việc đầu tiên của bạn!';
+    } else if (percent === 0) {
+        msgEl.innerHTML = '<i class="fa-solid fa-fire" style="color:orange"></i> Khởi động ngày mới thật năng lượng nào!';
+    } else if (percent < 50) {
+        msgEl.innerHTML = '<i class="fa-solid fa-person-running" style="color:#3498db"></i> Khởi đầu tốt! Tiếp tục cố gắng nhé.';
+    } else if (percent < 100) {
+        msgEl.innerHTML = '<i class="fa-solid fa-chart-line" style="color:#f1c40f"></i> Sắp về đích rồi! Đừng bỏ cuộc.';
+    } else {
+        msgEl.innerHTML = '<i class="fa-solid fa-medal" style="color:#2ecc71"></i> Xuất sắc! Bạn đã hoàn thành mọi việc.';
+    }
+}
+        // --- 4. CÁC HÀM XỬ LÝ (LƯU VÀO KHO RIÊNG) ---
+        
+        function saveTask() {
+            const id = document.getElementById('taskId').value;
+            const name = document.getElementById('taskName').value;
+            
+            if(!name) { showToast('Lỗi', 'Vui lòng nhập tên công việc', 'error'); return; }
+
+            const newTask = {
+                id: id ? Number(id) : Date.now(),
+                name: name,
+                desc: document.getElementById('taskDesc').value,
+                assignee: document.getElementById('taskAssignee').value,
+                tag: document.getElementById('taskTag').value,
+                priority: document.getElementById('taskPriority').value,
+                date: document.getElementById('taskDate').value,
+                status: document.getElementById('taskStatus').value
+            };
+
+            if(id) {
+                const idx = tasks.findIndex(t => t.id == id);
+                tasks[idx] = newTask;
+                showToast('Cập nhật', 'Đã sửa thông tin công việc', 'info');
+            } else {
+                tasks.push(newTask);
+                showToast('Thành công', 'Đã thêm công việc mới', 'success');
+            }
+            
+            // QUAN TRỌNG: Lưu vào DATA_KEY riêng
+            localStorage.setItem(DATA_KEY, JSON.stringify(tasks));
+            closeModal();
+            renderTasks();
+        }
+
+        function deleteTask(id) {
+            if(confirm('Xóa tác vụ này?')) {
+                tasks = tasks.filter(t => t.id !== id);
+                localStorage.setItem(DATA_KEY, JSON.stringify(tasks)); // Cập nhật kho riêng
+                renderTasks();
+                showToast('Đã xóa', 'Xóa thành công', 'warning');
+            }
+        }
+
+        function quickComplete(id) {
+            const idx = tasks.findIndex(t => t.id == id);
+            if (idx > -1) {
+                const card = document.getElementById(`card-${id}`);
+                card.classList.add('just-finished'); // Hiệu ứng nảy
+                // Style inline tạm thời
+                card.style.borderColor = "#2ecc71";
+                card.style.transform = "scale(1.02)";
+
+                setTimeout(() => {
+                    tasks[idx].status = 'done';
+                    localStorage.setItem(DATA_KEY, JSON.stringify(tasks)); // Cập nhật kho riêng
+                    renderTasks();
+                    showToast('Tuyệt vời', 'Đã hoàn thành công việc!', 'success');
+                }, 300);
+            }
+        }
+
+        function logout() {
+            if(confirm('Đăng xuất khỏi tài khoản này?')) {
+                localStorage.removeItem('currentUser'); // Xóa phiên, KHÔNG xóa data
+                document.body.classList.add('is-leaving');
+                setTimeout(() => window.location.href = 'login.html', 500);
+            }
+        }
+
+        // --- CÁC HÀM UI/UX KHÁC ---
+        const modal = document.getElementById('taskModal');
+        function openModal() {
+            modal.classList.add('open');
+            document.getElementById('modalTitle').innerText = "Thêm tác vụ";
+            ['taskId', 'taskName', 'taskDesc', 'taskAssignee', 'taskTag', 'taskDate'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('taskPriority').value = 'Medium';
+            document.getElementById('taskStatus').value = 'todo';
+        }
+        function closeModal() { modal.classList.remove('open'); }
+        modal.addEventListener('click', (e) => { if(e.target === modal) closeModal(); });
+
+        function editTask(id) {
+            const t = tasks.find(x => x.id === id);
+            openModal();
+            document.getElementById('modalTitle').innerText = "Sửa tác vụ";
+            document.getElementById('taskId').value = t.id;
+            document.getElementById('taskName').value = t.name;
+            document.getElementById('taskDesc').value = t.desc;
+            document.getElementById('taskAssignee').value = t.assignee;
+            document.getElementById('taskTag').value = t.tag;
+            document.getElementById('taskPriority').value = t.priority;
+            document.getElementById('taskDate').value = t.date;
+            document.getElementById('taskStatus').value = t.status;
+        }
+
+        function handleSearch() { searchTerm = document.getElementById('searchInput').value; renderTasks(); }
+        function filterData(status) { currentFilter = status; renderTasks(); }
+
+        function showToast(title, message, type) {
+            const main = document.getElementById('toast-box');
+            if(main) {
+                const toast = document.createElement('div');
+                const colors = { success: 'toast--success', info: 'toast--info', warning: 'toast--warning', error: 'toast--error' };
+                const icons = { success: 'fa-circle-check', info: 'fa-circle-info', warning: 'fa-circle-exclamation', error: 'fa-circle-xmark' };
+                
+                toast.classList.add('toast', colors[type]);
+                toast.innerHTML = `<div class="toast__icon"><i class="fa-solid ${icons[type]}"></i></div><div class="toast__body"><h3 class="toast__title">${title}</h3><p class="toast__msg">${message}</p></div><div class="toast__close" onclick="this.parentElement.remove()"><i class="fa-solid fa-xmark"></i></div>`;
+                
+                main.appendChild(toast);
+                setTimeout(() => main.removeChild(toast), 3000);
+            }
+        }
+
+        // Khởi chạy
+        renderTasks();
+
+        // Chuyển trang mượt
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', e => {
+                    const href = link.getAttribute('href');
+                    const onclickAttr = link.getAttribute('onclick');
+                    if(href && !href.startsWith('#') && link.target !== '_blank' && !onclickAttr) {
+                        e.preventDefault();
+                        document.body.classList.add('is-leaving');
+                        setTimeout(() => window.location.href = href, 400);
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

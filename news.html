@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tin tức & Cập nhật - 5 Con Gà</title>
+<link rel="stylesheet" href="news.css"> 
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+    /* CSS RIÊNG CHO TRANG TIN TỨC (Có thể cắt bỏ vào style.css sau này) */
+    
+    /* Hero tin tức */
+    .news-hero {
+        text-align: center; padding: 80px 20px 60px;
+        background: linear-gradient(to bottom, #fff, #f4f5f9);
+    }
+    .news-hero h1 { font-size: 2.5rem; color: var(--primary-color); margin-bottom: 15px; }
+    .news-hero p { color: var(--text-sub); font-size: 1.1rem; max-width: 600px; margin: 0 auto; }
+
+    /* Grid bài viết */
+    .news-grid {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 30px; max-width: 1200px; margin: 0 auto 80px; padding: 0 20px;
+    }
+
+    /* Card bài viết */
+    .news-card {
+        background: var(--bg-card); border-radius: 16px; overflow: hidden;
+        box-shadow: var(--shadow); border: 1px solid var(--border-color);
+        transition: 0.3s; display: flex; flex-direction: column;
+    }
+    .news-card:hover { transform: translateY(-10px); box-shadow: var(--shadow-hover); }
+
+    .news-img {
+        height: 200px; width: 100%; object-fit: cover;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .news-content { padding: 25px; flex: 1; display: flex; flex-direction: column; }
+    
+    .news-tag {
+        display: inline-block; padding: 4px 12px; border-radius: 20px;
+        font-size: 0.75rem; font-weight: 600; text-transform: uppercase;
+        margin-bottom: 15px; width: fit-content;
+    }
+    .tag-update { background: #e3f2fd; color: #2196f3; } /* Màu xanh cho Cập nhật */
+    .tag-tip { background: #e8f5e9; color: #2ecc71; }    /* Màu lá cho Mẹo */
+    .tag-event { background: #fff3e0; color: #ff9800; }   /* Màu cam cho Sự kiện */
+
+    .news-title {
+        font-size: 1.25rem; font-weight: 700; color: var(--text-main);
+        margin-bottom: 10px; line-height: 1.4;
+    }
+    .news-desc {
+        font-size: 0.95rem; color: var(--text-sub); line-height: 1.6;
+        margin-bottom: 20px; flex: 1;
+    }
+
+    .news-footer {
+        display: flex; justify-content: space-between; align-items: center;
+        border-top: 1px solid var(--border-color); padding-top: 15px;
+        font-size: 0.85rem; color: var(--text-sub);
+    }
+    .read-more {
+        color: var(--primary-color); font-weight: 600; text-decoration: none;
+        display: flex; align-items: center; gap: 5px; transition: 0.2s;
+    }
+    .read-more:hover { gap: 8px; } /* Hiệu ứng mũi tên chạy */
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .news-grid { grid-template-columns: 1fr; }
+    }
+</style>
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">
+            <img src="Image/Logo.png" alt="Logo">
+            <span>5 Con Gà<br><small>Task Manager</small></span>
+        </div>
+
+        <nav>
+            <a href="index.html">Trang chủ</a>
+            <a href="#" class="active" style="color:var(--primary-color)">Tin tức</a>
+            <a href="team.html">Đội ngũ</a>
+        </nav>
+    </header>
+
+    <section class="news-hero">
+        <h1>Tin tức & Cập nhật</h1>
+        <p>Theo dõi những tính năng mới nhất, mẹo quản lý công việc và câu chuyện từ đội ngũ 5 Con Gà.</p>
+    </section>
+
+    <section class="news-grid">
+        <article class="news-card">
+            <img src="https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?auto=format&fit=crop&w=600&q=80" alt="Productivity" class="news-img">
+            <div class="news-content">
+                <span class="news-tag tag-tip">Mẹo hay</span>
+                <h3 class="news-title">5 Phương pháp quản lý thời gian hiệu quả cho sinh viên</h3>
+                <p class="news-desc">Bạn luôn cảm thấy thiếu thời gian? Hãy thử áp dụng kỹ thuật Pomodoro và Ma trận Eisenhower được tích hợp sẵn trong tư duy của 5 Con Gà.</p>
+                <div class="news-footer">
+                    <span><i class="fa-regular fa-calendar"></i> 20/11/2025</span>
+                    <a href="#" class="read-more">Xem chi tiết <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+            </div>
+        </article>
+
+        <article class="news-card">
+            <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=600&q=80" alt="Team" class="news-img">
+            <div class="news-content">
+                <span class="news-tag tag-event">Hoạt động</span>
+                <h3 class="news-title">Hành trình xây dựng 5 Con Gà từ con số 0</h3>
+                <p class="news-desc">Gặp gỡ đội ngũ phát triển và nghe những câu chuyện hậu trường thú vị trong quá trình xây dựng đồ án môn học này.</p>
+                <div class="news-footer">
+                    <span><i class="fa-regular fa-calendar"></i> 15/11/2025</span>
+                    <a href="#" class="read-more">Xem chi tiết <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+            </div>
+        </article>
+
+        <article class="news-card">
+            <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=600&q=80" alt="Roadmap" class="news-img">
+            <div class="news-content">
+                <span class="news-tag tag-update">Lộ trình</span>
+                <h3 class="news-title">Sắp ra mắt: Tính năng Xuất báo cáo Excel</h3>
+                <p class="news-desc">Tính năng được mong chờ nhất sắp xuất hiện. Bạn sẽ có thể tải xuống toàn bộ danh sách công việc để báo cáo với cấp trên.</p>
+                <div class="news-footer">
+                    <span><i class="fa-regular fa-calendar"></i> 10/11/2025</span>
+                    <a href="#" class="read-more">Xem chi tiết <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+            </div>
+        </article>
+
+    </section>
+
+    <script>
+        // Dark Mode logic (Copy từ các trang khác qua để đồng bộ)
+        const body = document.body;
+        if(localStorage.getItem('theme') === 'dark') {
+            body.classList.add('dark-mode');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const links = document.querySelectorAll('a');
+            links.forEach(link => {
+                link.addEventListener('click', e => {
+                    const href = link.getAttribute('href');
+                    if (href && !href.startsWith('#') && link.target !== '_blank') {
+                        e.preventDefault();
+                        document.body.classList.add('is-leaving');
+                        setTimeout(() => { window.location.href = href; }, 400);
+                    }
+                });
+            });
+        });
+    </script>
+
+</body>
+</html>

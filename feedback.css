@@ -1,0 +1,149 @@
+/* feedback.css */
+
+/* --- CONTAINER CĂN GIỮA --- */
+.feedback-page-container {
+    min-height: 85vh; /* Chiều cao bao phủ màn hình */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 20px;
+    /* Nền gradient nhẹ nhàng */
+    background: linear-gradient(135deg, var(--bg-body) 0%, var(--border-color) 100%);
+}
+
+/* --- THẺ FORM (CARD) --- */
+.feedback-card {
+    background: var(--bg-card);
+    width: 100%;
+    max-width: 600px; /* Độ rộng vừa phải */
+    padding: 50px;
+    border-radius: 24px;
+    /* Hiệu ứng nổi khối */
+    box-shadow: 0 20px 60px rgba(0,0,0,0.1); 
+    border: 1px solid var(--border-color);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    animation: zoomIn 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Trang trí viền trên */
+.feedback-card::before {
+    content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 6px;
+    background: linear-gradient(90deg, #ff4b2b, #d2202c);
+}
+
+@keyframes zoomIn {
+    from { transform: scale(0.95); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+/* TYPOGRAPHY */
+.feedback-card h1 {
+    color: var(--primary-color);
+    font-size: 2.2rem;
+    margin-bottom: 10px;
+    font-weight: 800;
+}
+
+.feedback-card p {
+    color: var(--text-sub);
+    margin-bottom: 30px;
+    font-size: 1rem;
+}
+
+/* INPUT & TEXTAREA */
+.form-group {
+    margin-bottom: 20px;
+    text-align: left;
+}
+
+.form-group label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--text-main);
+    font-size: 0.95rem;
+}
+
+.form-control {
+    width: 100%;
+    padding: 14px 18px;
+    border: 2px solid var(--border-color);
+    border-radius: 12px;
+    background: var(--bg-body); /* Dùng biến màu nền để hợp dark mode */
+    color: var(--text-main);
+    font-size: 1rem;
+    font-family: inherit;
+    outline: none;
+    transition: all 0.3s ease;
+}
+
+.form-control:focus {
+    border-color: var(--primary-color);
+    background: var(--bg-card);
+    box-shadow: 0 5px 15px rgba(210, 32, 44, 0.1);
+    transform: translateY(-2px);
+}
+
+/* --- ĐÁNH GIÁ SAO (STAR RATING) --- */
+.star-rating-wrapper {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 25px;
+    background: var(--bg-body);
+    padding: 10px;
+    border-radius: 50px;
+    width: fit-content;
+    margin-left: auto; margin-right: auto;
+}
+
+.star-rating {
+    display: flex;
+    flex-direction: row-reverse; /* Đảo ngược để chọn từ phải qua trái */
+    gap: 10px;
+}
+
+.star-rating input { display: none; }
+
+.star-rating label {
+    font-size: 35px;
+    color: #dcdde1; /* Màu xám mặc định */
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+/* Hiệu ứng sáng khi hover hoặc checked */
+.star-rating input:checked ~ label,
+.star-rating label:hover,
+.star-rating label:hover ~ label {
+    color: #ffce31; /* Vàng */
+    transform: scale(1.2);
+}
+
+/* NÚT GỬI */
+.btn-submit {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, #ff4b2b, #d2202c);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: 0.3s;
+    box-shadow: 0 10px 20px rgba(210, 32, 44, 0.2);
+    margin-top: 10px;
+}
+
+.btn-submit:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 30px rgba(210, 32, 44, 0.3);
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+    .feedback-card { padding: 30px 20px; }
+    .feedback-card h1 { font-size: 1.8rem; }
+}

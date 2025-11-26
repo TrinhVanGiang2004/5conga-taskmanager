@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>5 Con Gà - Task Manager</title>
+<link rel="stylesheet" href="styles.css"> 
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+    /* --- 1. CẤU HÌNH MÀU SẮC (VARIABLES) --- */
+    :root {
+        --primary-color: #d2202c;
+        --bg-body: #ffffff;
+        --text-main: #333;
+        --text-sub: #666;
+        --bg-header: rgba(255, 255, 255, 0.95);
+        --shadow: 0 4px 20px rgba(0,0,0,0.05);
+    }
+
+    /* Cấu hình Dark Mode */
+    body.dark-mode {
+        --bg-body: #121212;
+        --text-main: #e0e0e0;
+        --text-sub: #a0a0a0;
+        --bg-header: rgba(18, 18, 18, 0.95);
+        --shadow: 0 4px 20px rgba(0,0,0,0.5);
+    }
+
+    /* Base Styles */
+    html { scroll-behavior: smooth; }
+    body { 
+        font-family: 'Segoe UI', sans-serif; 
+        background-color: var(--bg-body); 
+        color: var(--text-main);
+        transition: background-color 0.3s, color 0.3s; 
+        animation: transitionIn 0.8s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+    }
+
+    /* --- 2. HEADER NÂNG CẤP --- */
+    header {
+        display: flex; justify-content: space-between; align-items: center;
+        padding: 15px 40px;
+        background: var(--bg-header); 
+        backdrop-filter: blur(10px);
+        position: sticky; top: 0; z-index: 1000;
+        box-shadow: var(--shadow);
+        border-bottom: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .logo img { height: 45px; width: auto; }
+    .logo span { font-size: 1.2rem; font-weight: 800; color: var(--primary-color); line-height: 1.2; }
+    .logo small { font-size: 0.75rem; color: var(--text-sub); font-weight: 500; display: block; }
+
+    /* Menu giữa */
+    .nav-center { display: flex; gap: 30px; }
+    .nav-center a { 
+        text-decoration: none; color: var(--text-sub); font-weight: 600; font-size: 15px; 
+        transition: 0.3s; display: flex; align-items: center; gap: 6px; 
+    }
+    .nav-center a:hover { color: var(--primary-color); }
+
+    /* Khu vực hành động bên phải */
+    .header-actions { display: flex; align-items: center; gap: 20px; }
+
+    /* Nút Dark Mode */
+    .theme-toggle {
+        cursor: pointer; font-size: 20px; color: var(--text-sub);
+        padding: 8px; border-radius: 50%; transition: 0.3s;
+    }
+    .theme-toggle:hover { color: var(--primary-color); transform: rotate(15deg); background: rgba(0,0,0,0.05); }
+
+    /* Nút Đăng nhập */
+    .btn-login {
+        text-decoration: none; color: var(--text-main); font-weight: 600; font-size: 15px; transition: 0.3s;
+    }
+    .btn-login:hover { color: var(--primary-color); }
+
+    /* Nút Đăng ký (CTA) */
+    .btn-register {
+        text-decoration: none; background: var(--primary-color); color: white;
+        padding: 10px 24px; border-radius: 30px; font-weight: 600; font-size: 14px;
+        box-shadow: 0 4px 15px rgba(210, 32, 44, 0.3); transition: transform 0.2s;
+    }
+    .btn-register:hover { background: #b80e1d; transform: translateY(-2px); }
+
+    /* --- 3. CÁC PHẦN KHÁC --- */
+    .hero {
+        min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 0 20px;
+        background: linear-gradient(#d2202cbb, #d2202cbb), url("https://images.pexels.com/photos/3182753/pexels-photo-3182753.jpeg");
+        background-size: cover; background-position: center; color: white; text-align: center;
+    }
+    /* Card trong Dark Mode */
+    .card { background: var(--bg-header); color: var(--text-main); }
+    .card p { color: var(--text-sub); }
+    .feature-section h2 { color: var(--primary-color); }
+    .feature-section .sub { color: var(--text-sub); }
+
+    /* Animation */
+    @keyframes transitionIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    body.is-leaving { animation: transitionOut 0.5s cubic-bezier(0.25, 1, 0.5, 1) forwards; pointer-events: none; }
+    @keyframes transitionOut { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-20px); } }
+</style>
+</head>
+
+<body>
+    <header>
+        <div class="mobile-menu-btn" onclick="toggleMobileMenu()">
+            <i class="fa-solid fa-bars"></i>
+        </div>
+    
+        <div class="logo">
+            <img src="Image/Logo.png" alt="Logo">
+            <span>5 Con Gà<br><small>Task Manager</small></span>
+        </div>
+    
+        <nav class="nav-center">
+            <a href="#features"><i class="fa-solid fa-star"></i> Tính năng</a>
+            <a href="news.html"><i class="fa-solid fa-newspaper"></i> Tin tức</a>
+            <a href="team.html"><i class="fa-solid fa-users"></i> Đội ngũ</a>
+            <a href="feedback.html">Góp ý</a>
+        </nav>
+    
+        <div class="header-actions">
+            <i class="fa-solid fa-moon theme-toggle" id="themeToggle"></i>
+            <a href="login.html" class="btn-register">Đăng nhập</a>
+        </div>
+    
+        <div class="mobile-nav" id="mobileNav">
+            <a href="index.html">Trang chủ</a>
+            <a href="#features">Tính năng</a>
+            <a href="news.html">Tin tức</a>
+            <a href="team.html">Đội ngũ</a>
+
+        </div>
+    </header>
+
+<section class="hero">
+    <div class="hero-content">
+        <h1>Quản lý công việc<br>Hiệu quả & Chuyên nghiệp</h1>
+        <p>Ứng dụng quản lý tác vụ toàn diện giúp bạn tổ chức công việc, theo dõi tiến độ và làm việc nhóm hiệu quả hơn.</p>
+
+        <div class="hero-buttons">
+            <button id="experienceBtn" type="button" class="primary">Trải nghiệm ngay</button>
+        </div>
+
+        <div class="hero-features">
+            <div class="hf-box"><i class="fa-solid fa-pen"></i> CRUD Tác vụ</div>
+            <div class="hf-box"><i class="fa-solid fa-users"></i> Làm việc nhóm</div>
+            <div class="hf-box"><i class="fa-solid fa-chart-column"></i> Thống kê</div>
+            <div class="hf-box"><i class="fa-solid fa-bell"></i> Nhắc nhở</div>
+        </div>
+    </div>
+</section>
+
+<section class="feature-section" id="features">
+    <h2>Tính năng nổi bật</h2>
+    <p class="sub">Giải pháp quản lý tác vụ toàn diện với đầy đủ công cụ cần thiết cho cá nhân và nhóm</p>
+
+    <div class="feature-grid">
+        <div class="card">
+            <div class="icon pink"><i class="fa-solid fa-pen"></i></div>
+            <h3>Thêm, sửa, xóa tác vụ</h3>
+            <p>Quản lý công việc dễ dàng với giao diện trực quan.</p>
+        </div>
+        <div class="card">
+            <div class="icon pink"><i class="fa-solid fa-circle-check"></i></div>
+            <h3>Phân loại công việc</h3>
+            <p>Tổ chức tác vụ theo danh mục và độ ưu tiên.</p>
+        </div>
+        <div class="card">
+            <div class="icon pink"><i class="fa-solid fa-calendar"></i></div>
+            <h3>Đặt hạn hoàn thành</h3>
+            <p>Thiết lập deadline và nhận nhắc nhở.</p>
+        </div>
+        <div class="card">
+            <div class="icon pink"><i class="fa-solid fa-bell"></i></div>
+            <h3>Thông báo & nhắc nhở</h3>
+            <p>Luôn cập nhật tiến độ mọi lúc.</p>
+        </div>
+        <div class="card">
+            <div class="icon pink"><i class="fa-solid fa-filter"></i></div>
+            <h3>Tìm kiếm và lọc</h3>
+            <p>Lọc tác vụ theo nhiều tiêu chí.</p>
+        </div>
+        <div class="card">
+            <div class="icon pink"><i class="fa-solid fa-chart-line"></i></div>
+            <h3>Thống kê & báo cáo</h3>
+            <p>Theo dõi hiệu suất theo thời gian.</p>
+        </div>
+        <div class="card">
+            <div class="icon pink"><i class="fa-solid fa-cloud"></i></div>
+            <h3>Đồng bộ dữ liệu</h3>
+            <p>Đồng bộ tự động trên mọi thiết bị.</p>
+        </div>
+        <div class="card">
+            <div class="icon pink"><i class="fa-solid fa-user-group"></i></div>
+            <h3>Giao việc nhóm</h3>
+            <p>Làm việc và cộng tác hiệu quả.</p>
+        </div>
+    </div>
+</section>
+
+<script>
+    // 1. XỬ LÝ DARK MODE
+    const toggleBtn = document.getElementById('themeToggle');
+    const body = document.body;
+
+    // Kiểm tra lịch sử
+    if(localStorage.getItem('theme') === 'dark') {
+        body.classList.add('dark-mode');
+        toggleBtn.classList.replace('fa-moon', 'fa-sun');
+    }
+
+    toggleBtn.addEventListener('click', () => {
+        body.classList.toggle('dark-mode');
+        if(body.classList.contains('dark-mode')) {
+            localStorage.setItem('theme', 'dark');
+            toggleBtn.classList.replace('fa-moon', 'fa-sun');
+        } else {
+            localStorage.setItem('theme', 'light');
+            toggleBtn.classList.replace('fa-sun', 'fa-moon');
+        }
+    });
+
+    // 2. Xử lý nút "Trải nghiệm ngay"
+    const experienceBtn = document.getElementById('experienceBtn');
+    if(experienceBtn) {
+        experienceBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            document.body.classList.add('is-leaving');
+            setTimeout(() => {
+                window.location.href = "login.html";
+            }, 400);
+        });
+    }
+
+    // 3. Xử lý chuyển trang mượt
+    document.addEventListener('DOMContentLoaded', () => {
+        const links = document.querySelectorAll('a');
+        links.forEach(link => {
+            link.addEventListener('click', e => {
+                const href = link.getAttribute('href');
+                if (href && !href.startsWith('#') && link.target !== '_blank') {
+                    e.preventDefault();
+                    document.body.classList.add('is-leaving');
+                    setTimeout(() => { window.location.href = href; }, 400);
+                }
+            });
+        });
+    });
+    function toggleMobileMenu() {
+    const menu = document.getElementById('mobileNav');
+    menu.classList.toggle('active');
+}
+// --- XỬ LÝ FORM GÓP Ý (FEEDBACK) ---
+const fbForm = document.getElementById('feedbackForm');
+    
+    if(fbForm) {
+        fbForm.addEventListener('submit', (e) => {
+            e.preventDefault(); // Ngăn không cho load lại trang
+            
+            // Lấy tên người dùng để lời cảm ơn thân thiện hơn
+            const name = document.getElementById('fbName').value || "bạn";
+            
+            // Hiển thị thông báo thành công
+            showToast({
+                title: 'Gửi thành công! 🎉',
+                message: `Cảm ơn ${name} đã đóng góp ý kiến cho 5 Con Gà.`,
+                type: 'success',
+                duration: 4000
+            });
+            
+            // Xóa trắng form sau khi gửi
+            fbForm.reset();
+        });
+    }
+
+    // --- HÀM HIỂN THỊ THÔNG BÁO (TOAST FUNCTION) ---
+    function showToast({ title = '', message = '', type = 'success', duration = 3000 }) {
+        const main = document.getElementById('toast-box');
+        if (main) {
+            const toast = document.createElement('div');
+            
+            // Tự động xóa sau thời gian duration + thời gian fade out
+            const autoRemoveId = setTimeout(function() {
+                main.removeChild(toast);
+            }, duration + 1000);
+
+            // Xử lý khi bấm nút đóng (x)
+            toast.onclick = function(e) {
+                if (e.target.closest('.toast__close')) {
+                    main.removeChild(toast);
+                    clearTimeout(autoRemoveId);
+                }
+            };
+
+            const icon = 'fa-circle-check'; // Mặc định icon check xanh
+            
+            toast.classList.add('toast', `toast--${type}`);
+            toast.innerHTML = `
+                <div class="toast__icon">
+                    <i class="fa-solid ${icon}"></i>
+                </div>
+                <div class="toast__body">
+                    <h3 class="toast__title">${title}</h3>
+                    <p class="toast__msg">${message}</p>
+                </div>
+                <div class="toast__close">
+                    <i class="fa-solid fa-xmark"></i>
+                </div>
+            `;
+            main.appendChild(toast);
+        }
+    }
+    
+</script>
+<section class="testimonials-section">
+    <h2>Khách hàng nói gì về 5 Con Gà?</h2>
+    <div class="testimonial-grid">
+        <div class="testi-card">
+            <p>"Ứng dụng quản lý tốt nhất mà tôi từng dùng. Giao diện đơn giản nhưng đầy đủ tính năng."</p>
+            <div class="user-info">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix" alt="User">
+                <div>
+                    <h4>Trần Minh Tuấn</h4>
+                    <small>Project Manager</small>
+                </div>
+            </div>
+        </div>
+        <div class="testi-card">
+            <p>"Giúp team mình tiết kiệm 30% thời gian họp hành. Tính năng báo cáo rất trực quan."</p>
+            <div class="user-info">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Aneka" alt="User">
+                <div>
+                    <h4>Lê Thu Thảo</h4>
+                    <small>Marketing Lead</small>
+                </div>
+            </div>
+        </div>
+        <div class="testi-card">
+            <p>"Thích nhất là chế độ Dark Mode và tính năng nhắc nhở. Không bao giờ quên deadline nữa."</p>
+            <div class="user-info">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Trouble" alt="User">
+                <div>
+                    <h4>Nguyễn Văn A</h4>
+                    <small>Freelancer</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="cta-footer-section">
+    <div class="cta-content">
+        <h2>Sẵn sàng bứt phá hiệu suất làm việc?</h2>
+        <p>Tham gia cùng hơn 10.000+ người dùng đang quản lý công việc hiệu quả mỗi ngày.</p>
+        <a href="login.html" class="btn-big">Bắt đầu miễn phí ngay</a>
+    </div>
+</section>
+
+<footer>
+    
+    <div id="toast-box"></div>
+    <div class="footer-container">
+        <div class="footer-col">
+            <div class="logo footer-logo">
+                <span>5 Con Gà</span>
+            </div>
+            <p>Giải pháp quản lý công việc toàn diện cho cá nhân và doanh nghiệp.</p>
+        </div>
+        
+        <div class="footer-col">
+            <h4>Sản phẩm</h4>
+            <a href="#">Tính năng</a>
+            <a href="#">Bảng giá</a>
+            <a href="#">Tải ứng dụng</a>
+        </div>
+
+        <div class="footer-col">
+            <h4>Hỗ trợ</h4>
+            <a href="#">Trung tâm trợ giúp</a>
+            <a href="#">Điều khoản</a>
+            <a href="#">Chính sách bảo mật</a>
+        </div>
+
+        <div class="footer-col">
+            <h4>Liên hệ</h4>
+            <a href="#"><i class="fa-solid fa-envelope"></i> support@5conga.com</a>
+            <a href="#"><i class="fa-solid fa-phone"></i> 0123 456 789</a>
+            <div class="social-links">
+                <a href="#"><i class="fa-brands fa-facebook"></i></a>
+                <a href="#"><i class="fa-brands fa-twitter"></i></a>
+                <a href="#"><i class="fa-brands fa-instagram"></i></a>
+            </div>
+        </div>
+    </div>
+    <div class="copyright">
+        © 2025 5 Con Gà Team. Created By Văn Giang
+    </div>
+</footer>
+</body>
+</html>

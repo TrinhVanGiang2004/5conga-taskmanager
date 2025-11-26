@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Đội ngũ phát triển - 5 Con Gà</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="team.css">
+
+<style>
+    /* --- CSS CHO MODAL PROFILE --- */
+    .profile-modal {
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(0,0,0,0.6); /* Nền tối mờ hơn */
+        display: none; justify-content: center; align-items: center;
+        z-index: 2000; backdrop-filter: blur(5px);
+    }
+    .profile-modal.open { display: flex; animation: fadeIn 0.3s ease; }
+
+    .profile-content {
+        background: white; width: 600px; max-width: 90%;
+        border-radius: 20px; overflow: hidden;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        position: relative; animation: zoomIn 0.3s ease;
+    }
+
+    /* Header của Modal có màu nền */
+    .profile-header {
+        background: linear-gradient(135deg, #ff4b2b, #d2202c);
+        padding: 30px 20px; text-align: center; color: white;
+    }
+    .profile-avatar {
+        width: 100px; height: 100px; border-radius: 50%;
+        border: 4px solid white; object-fit: cover;
+        background: white; margin-bottom: 10px;
+    }
+    .profile-name { font-size: 1.8rem; font-weight: 700; margin: 0; }
+    .profile-role { font-size: 1rem; opacity: 0.9; font-weight: 500; }
+
+    /* Body của Modal */
+    .profile-body { padding: 30px; color: #333; }
+    .profile-section { margin-bottom: 20px; }
+    .profile-label { font-weight: 700; color: #d2202c; margin-bottom: 8px; display: block; text-transform: uppercase; font-size: 0.9rem; }
+    .profile-text { font-size: 0.95rem; line-height: 1.6; color: #555; }
+    
+    /* Skill tags */
+    .skill-tag {
+        display: inline-block; background: #f1f2f6; color: #333;
+        padding: 5px 12px; border-radius: 6px; font-size: 0.85rem;
+        margin-right: 8px; margin-bottom: 8px; font-weight: 500;
+    }
+
+    /* Contact Info */
+    .contact-info p { margin-bottom: 5px; font-size: 0.9rem; display: flex; align-items: center; gap: 10px; }
+    .contact-info i { color: #d2202c; width: 20px; }
+    .btn-fb {
+        display: inline-block; margin-top: 15px;
+        background: #1877f2; color: white; padding: 8px 20px;
+        border-radius: 50px; text-decoration: none; font-weight: 600; font-size: 0.9rem;
+        transition: 0.3s;
+    }
+    .btn-fb:hover { background: #145dbf; transform: translateY(-2px); }
+
+    /* Nút đóng */
+    .close-btn {
+        position: absolute; top: 15px; right: 20px;
+        color: white; font-size: 24px; cursor: pointer;
+        opacity: 0.8; transition: 0.2s;
+    }
+    .close-btn:hover { opacity: 1; transform: scale(1.1); }
+
+    @keyframes zoomIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+</style>
+</head>
+<body>
+
+    <header>
+        <a href="index.html" class="logo">
+            <img src="Image/Logo.png" alt="Logo">
+            <span>5 Con Gà<br><small>Task Manager</small></span>
+        </a>
+        <nav>
+            <a href="index.html">Trang chủ</a>
+            <a href="#" class="active">Đội ngũ</a>
+        </nav>
+    </header>
+
+    <section class="team-section">
+        <div class="section-title">
+            <h1>Đội ngũ phát triển</h1>
+            <p>Gặp gỡ những con người đằng sau sự thành công của 5 Con Gà Task Manager</p>
+        </div>
+
+        <div class="team-grid" id="teamGrid">
+            </div>
+    </section>
+
+    <div class="profile-modal" id="profileModal">
+        <div class="profile-content">
+            <i class="fa-solid fa-xmark close-btn" onclick="closeProfile()"></i>
+            
+            <div class="profile-header">
+                <img src="" alt="Avatar" class="profile-avatar" id="pAvatar">
+                <h2 class="profile-name" id="pName">Tên thành viên</h2>
+                <p class="profile-role" id="pRole">Vai trò</p>
+            </div>
+
+            <div class="profile-body">
+                <div class="profile-section">
+                    <span class="profile-label"><i class="fa-solid fa-user"></i> Giới thiệu</span>
+                    <p class="profile-text" id="pIntro">Nội dung giới thiệu...</p>
+                </div>
+
+                <div class="profile-section">
+                    <span class="profile-label"><i class="fa-solid fa-code"></i> Kỹ năng</span>
+                    <div id="pSkills">
+                        </div>
+                </div>
+
+                <div class="profile-section contact-info">
+                    <span class="profile-label"><i class="fa-solid fa-address-card"></i> Liên hệ</span>
+                    <p><i class="fa-solid fa-envelope"></i> <span id="pEmail">email@example.com</span></p>
+                    <p><i class="fa-solid fa-phone"></i> <span id="pPhone">0123 456 789</span></p>
+                    <a href="#" target="_blank" class="btn-fb" id="pFb"><i class="fa-brands fa-facebook"></i> Kết nối Facebook</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 1. DỮ LIỆU THÀNH VIÊN (ĐÃ CẬP NHẬT THEO YÊU CẦU)
+        // 1. DỮ LIỆU THÀNH VIÊN (ĐÃ CẬP NHẬT ẢNH THẬT)
+    const members = [
+        {
+            id: 1,
+            name: "Trịnh Văn Giang",
+            role: "Trưởng Nhóm - Thiết kế giao diện",
+            // SỬA DÒNG NÀY: Trỏ đến file ảnh trong thư mục Image
+            avatar: "Image/Giang.jpg", 
+            intro: "Mình đảm nhận vai trò trưởng nhóm, phụ trách thiết kế giao diện tổng thể và tối ưu trải nghiệm người dùng. Ngoài ra còn hỗ trợ các thành viên khác trong phần cấu trúc và bố cục trang web để đảm bảo tính nhất quán và thẩm mỹ",
+            skills: ["Lập Trình Game", "Thiết kế UI/UX", "HTML/CSS nâng cao", "Quản lý dự án"],
+            email: "G5cappss@Gmail.com",
+            phone: "0967 374 054",
+            fb: "https://www.facebook.com/van.giang.10840?locale=vi_VN"
+        },
+        {
+            id: 2,
+            name: "Lữ Huyền Hòa",
+            role: "Lập Trình FrontEnd",
+            // SỬA DÒNG NÀY
+            avatar: "Image/Hòa.jpg",
+            intro: "Mình là sinh viên CNTT yêu thích phát triển giao diện web, chú trọng trải nghiệm người dùng. Mục tiêu là trở thành lập trình viên Frontend chuyên nghiệp.",
+            skills: ["HTML", "CSS", "JavaScript", "Responsive Web Design"],
+            email: "hoalu@example.com",
+            phone: "0123 456 789",
+            fb: "https://www.facebook.com/hoanguyen2006"
+        },
+        {
+            id: 3,
+            name: "Lê Anh Thắng",
+            role: "BackEnd Developer",
+            // SỬA DÒNG NÀY
+            avatar: "Image/Thắng.jpg",
+            intro: "Mình đảm nhiệm phần kiểm thử và tối ưu hiệu năng để ứng dụng hoạt động ổn định, mượt mà và nhanh chóng. Đồng thời phát hiện và khắc phục lỗi trong quá trình phát triển sản phẩm",
+            skills: ["Kiểm thử chức năng", "Debugging", "Tối ưu hiệu suất JS", "Quản lý tiến trình"],
+            email: "thangle@example.com",
+            phone: "0934 567 890",
+            fb: "https://www.facebook.com/chill.winr?mibextid=wwXIfr"
+        },
+        {
+            id: 4,
+            name: "Nguyễn Thị Ngọc Nga",
+            role: "UI / UX Designer",
+            // SỬA DÒNG NÀY
+            avatar: "Image/Nga.jpg",
+            intro: "Mình phụ trách phát triển các chức năng xử lý dữ liệu, lưu trữ và quản lý danh sách công việc cho ứng dụng. Mục tiêu là xây dựng hệ thống hoạt động ổn định, bảo mật và dễ mở rộng. ",
+            skills: ["Node.js", "Express", "MySQL", "API RESTful", "Phân tích hệ thống"],
+            email: "ngan@example.com",
+            phone: "0901 234 567",
+            fb: "https://www.facebook.com/Ntnn.31205"
+        }
+    ];
+
+        // 2. RENDER DANH SÁCH RA HTML
+        const grid = document.getElementById('teamGrid');
+        members.forEach(mem => {
+            grid.innerHTML += `
+                <div class="team-card">
+                    <div class="avatar-box">
+                        <img src="${mem.avatar}" alt="${mem.name}">
+                    </div>
+                    <h3 class="member-name">${mem.name}</h3>
+                    <p class="member-role">${mem.role}</p>
+                    <button class="btn-profile" onclick="openProfile(${mem.id})">Xem hồ sơ</button>
+                </div>
+            `;
+        });
+
+        // 3. XỬ LÝ POPUP (MODAL)
+        const modal = document.getElementById('profileModal');
+
+        function openProfile(id) {
+            const mem = members.find(m => m.id === id);
+            if(mem) {
+                // Đổ dữ liệu vào modal
+                document.getElementById('pAvatar').src = mem.avatar;
+                document.getElementById('pName').innerText = mem.name;
+                document.getElementById('pRole').innerText = mem.role;
+                document.getElementById('pIntro').innerText = mem.intro;
+                document.getElementById('pEmail').innerText = mem.email;
+                document.getElementById('pPhone').innerText = mem.phone;
+                document.getElementById('pFb').href = mem.fb;
+
+                // Render Skills
+                const skillContainer = document.getElementById('pSkills');
+                skillContainer.innerHTML = ''; // Xóa cũ
+                mem.skills.forEach(s => {
+                    skillContainer.innerHTML += `<span class="skill-tag">${s}</span>`;
+                });
+
+                // Hiện modal
+                modal.classList.add('open');
+            }
+        }
+
+        function closeProfile() {
+            modal.classList.remove('open');
+        }
+
+        // Đóng khi click ra ngoài
+        modal.addEventListener('click', (e) => {
+            if(e.target === modal) closeProfile();
+        });
+
+        // Script chuyển trang mượt (Giữ nguyên)
+        document.addEventListener('DOMContentLoaded', () => {
+            const links = document.querySelectorAll('a');
+            links.forEach(link => {
+                link.addEventListener('click', e => {
+                    const href = link.getAttribute('href');
+                    if (href && !href.startsWith('#') && link.target !== '_blank' && !href.includes('facebook')) {
+                        e.preventDefault();
+                        document.body.classList.add('is-leaving');
+                        setTimeout(() => { window.location.href = href; }, 400);
+                    }
+                });
+            });
+        });
+    </script>
+
+</body>
+</html>

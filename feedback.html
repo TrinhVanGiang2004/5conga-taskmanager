@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gửi Góp Ý - 5 Con Gà</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="style.css"> 
+    
+    <link rel="stylesheet" href="feedback.css">
+
+    <style>
+        /* CSS TOAST (Phòng trường hợp style.css chưa có) */
+        #toast-box { position: fixed; top: 32px; right: 32px; z-index: 999999; display: flex; flex-direction: column; gap: 15px; }
+        .toast { display: flex; align-items: center; background: #fff; border-radius: 12px; padding: 16px 20px; min-width: 320px; border-left: 6px solid; box-shadow: 0 15px 30px rgba(0,0,0,0.15); position: relative; overflow: hidden; animation: slideInBounce 0.5s ease; }
+        @keyframes slideInBounce { 0% { transform: translateX(100%); } 70% { transform: translateX(-10px); } 100% { transform: translateX(0); } }
+        .toast__icon { font-size: 24px; margin-right: 15px; } .toast__title { font-size: 16px; font-weight: 700; color: #333; margin-bottom: 4px; } .toast__msg { font-size: 14px; color: #666; }
+        .toast--success { border-color: #2ecc71; } .toast--success .toast__icon { color: #2ecc71; }
+        .toast::after { content: ''; position: absolute; bottom: 0; left: 0; height: 4px; width: 100%; background: currentColor; opacity: 0.3; animation: progressRun 4s linear forwards; }
+        .toast--success::after { background-color: #2ecc71; }
+        @keyframes progressRun { from { width: 100%; } to { width: 0%; } }
+    </style>
+</head>
+<body>
+    <div id="toast-box"></div>
+
+    <div class="feedback-page-container">
+        <div class="feedback-card">
+            <h1>Gửi Góp Ý</h1>
+            <p>Ý kiến của bạn giúp chúng tôi hoàn thiện sản phẩm tốt hơn mỗi ngày.</p>
+
+            <form id="feedbackPageForm">
+                
+                <div class="form-group">
+                    <label>Họ và tên</label>
+                    <input type="text" id="fbName" class="form-control" placeholder="Nhập tên của bạn" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Email liên hệ</label>
+                    <input type="email" id="fbEmail" class="form-control" placeholder="email@example.com" required>
+                </div>
+
+                <div class="form-group" style="text-align: center;">
+                    <label style="margin-bottom: 10px;">Mức độ hài lòng</label>
+                    <div class="star-rating-wrapper">
+                        <div class="star-rating">
+                            <input type="radio" id="s5" name="rating" value="5" checked/><label for="s5" title="Tuyệt vời"><i class="fa-solid fa-star"></i></label>
+                            <input type="radio" id="s4" name="rating" value="4"/><label for="s4" title="Tốt"><i class="fa-solid fa-star"></i></label>
+                            <input type="radio" id="s3" name="rating" value="3"/><label for="s3" title="Tạm ổn"><i class="fa-solid fa-star"></i></label>
+                            <input type="radio" id="s2" name="rating" value="2"/><label for="s2" title="Kém"><i class="fa-solid fa-star"></i></label>
+                            <input type="radio" id="s1" name="rating" value="1"/><label for="s1" title="Tệ"><i class="fa-solid fa-star"></i></label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Lời nhắn của bạn</label>
+                    <textarea id="fbMsg" class="form-control" rows="4" placeholder="Bạn muốn báo lỗi hay đề xuất tính năng mới?..." required></textarea>
+                </div>
+
+                <button type="submit" class="btn-submit">
+                    <i class="fa-solid fa-paper-plane"></i> Gửi ngay
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        <div class="copyright" style="text-align: center; padding: 20px; background: var(--bg-card); border-top: 1px solid var(--border-color); color: var(--text-sub);">
+            © 2025 5 Con Gà Team. All rights reserved.
+        </div>
+    </footer>
+
+    <script>
+        // 1. Dark Mode Logic (Đồng bộ)
+        const toggleBtn = document.getElementById('themeToggle');
+        const body = document.body;
+        if(localStorage.getItem('theme') === 'dark') {
+            body.classList.add('dark-mode');
+            toggleBtn.classList.replace('fa-moon', 'fa-sun');
+        }
+        toggleBtn.addEventListener('click', () => {
+            body.classList.toggle('dark-mode');
+            if(body.classList.contains('dark-mode')) {
+                localStorage.setItem('theme', 'dark');
+                toggleBtn.classList.replace('fa-moon', 'fa-sun');
+            } else {
+                localStorage.setItem('theme', 'light');
+                toggleBtn.classList.replace('fa-sun', 'fa-moon');
+            }
+        });
+
+        // 2. Mobile Menu
+        function toggleMobileMenu() {
+            document.getElementById('mobileNav').classList.toggle('active');
+        }
+
+        // 3. Xử lý Gửi Form
+        const form = document.getElementById('feedbackPageForm');
+        form.addEventListener('submit', function(e) {
+            e.preventDefault(); // Chặn load lại trang
+            
+            const name = document.getElementById('fbName').value;
+            
+            // Hiện thông báo
+            showToast({
+                title: 'Đã gửi thành công! 🚀',
+                message: `Cảm ơn ${name} đã gửi phản hồi.`,
+                type: 'success',
+                duration: 4000
+            });
+
+            // Xóa form
+            form.reset();
+        });
+
+        // 4. Hàm Toast Thông Báo
+        function showToast({ title = '', message = '', type = 'success', duration = 3000 }) {
+            const main = document.getElementById('toast-box');
+            if (main) {
+                const toast = document.createElement('div');
+                const autoRemoveId = setTimeout(() => main.removeChild(toast), duration + 1000);
+                
+                toast.onclick = (e) => {
+                    if (e.target.closest('.toast__close')) {
+                        main.removeChild(toast);
+                        clearTimeout(autoRemoveId);
+                    }
+                };
+
+                const icon = 'fa-circle-check';
+                toast.classList.add('toast', `toast--${type}`);
+                toast.innerHTML = `
+                    <div class="toast__icon"><i class="fa-solid ${icon}"></i></div>
+                    <div class="toast__body">
+                        <h3 class="toast__title">${title}</h3>
+                        <p class="toast__msg">${message}</p>
+                    </div>
+                    <div class="toast__close"><i class="fa-solid fa-xmark"></i></div>
+                `;
+                main.appendChild(toast);
+            }
+        }
+    </script>
+
+</body>
+</html>
